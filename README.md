@@ -2,7 +2,7 @@
 
 把一个重要日期和每天的任务放在 Windows 桌面上。双击日期记下计划，完成一项打个勾，收起后就能看到今天接下来要做的事。
 
-**[下载 Windows 便携版](#第一次使用)** · [使用说明](#第一次使用) · [反馈问题](#反馈与贡献) · [MIT 许可](LICENSE)
+**[下载 Windows 便携版 ZIP](https://github.com/B1dman/DesktopCalendar/releases/latest/download/DesktopCalendar-Windows.zip) · [版本说明与校验值](https://github.com/B1dman/DesktopCalendar/releases/latest)** · [使用说明](#第一次使用) · [反馈问题](#反馈与贡献) · [MIT 许可](LICENSE)
 
 <table>
 <tr><th>展开看整月</th><th>收起看下一件事</th></tr>
@@ -16,7 +16,7 @@
 
 ## 第一次使用
 
-1. 从仓库首页的 **Releases** 打开最新版本，在 **Assets** 下选择 `DesktopCalendar-Windows.zip`。带有 `Source code` 字样的文件是源码包。
+1. 从仓库首页的 [Releases](https://github.com/B1dman/DesktopCalendar/releases/latest) 打开最新版本，在 **Assets** 下选择 `DesktopCalendar-Windows.zip`。带有 `Source code` 字样的文件是源码包。
 2. 将压缩包完整解压到自己有写入权限的固定文件夹，例如 `D:\Apps\DesktopCalendar`。请勿直接在压缩包内运行。
 3. 双击 `DesktopCalendar.exe`。按 **Win + D** 回到桌面，在主屏幕右下角找到日历。程序不占任务栏，通知区域里有日历图标。
 4. 双击今天，输入第一条任务，按 **Enter** 保存。点击顶部山景，写下目标名称，选日期并保存。
@@ -78,6 +78,6 @@
 
 ## 反馈与贡献
 
-遇到问题或想改界面，欢迎在仓库的 **Issues** 页面提交反馈。请说明你想完成什么、实际发生了什么，并附上 Windows 版本、显示缩放比例和复现步骤。截图请遮住私人日程。也欢迎提交 Pull Request。
+遇到问题或想改界面，欢迎[提交 Issue](https://github.com/B1dman/DesktopCalendar/issues/new)。请说明你想完成什么、实际发生了什么，并附上 Windows 版本、显示缩放比例和复现步骤。截图请遮住私人日程。也欢迎提交 Pull Request。
 
 本项目使用 [MIT License](LICENSE)。
