@@ -1,0 +1,11 @@
+/build/
+/dist/
+*.xml
+*.bak
+*.tmp
+*.log
+*.exe
+*.zip
+.env*
+.vs/
+.vscode/
