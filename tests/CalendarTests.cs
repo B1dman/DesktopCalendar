@@ -69,6 +69,30 @@ partial class Desk
         OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, 400, 197, 0));
         if (day != today.AddMonths(1))
             throw new Exception();
+        day = today = new DateTime(2026, 12, 31);
+        var start = today;
+        data = XElement.Parse("<calendar><task date='2026-12-31'>待办</task>" +
+            "<task date='2026-12-31' done='1'>完成</task><task date='2027-01-01'>元旦</task>" +
+            "<task date='2027-02-01'>未来</task><goal date='2026-12-31'>目标</goal></calendar>");
+        if (!Save()) throw new Exception("fixture");
+        RefreshDate(start.AddDays(1));
+        data = XElement.Load(file);
+        if (day != today || Tasks(today).Count() != 2 || CurrentTask.Value != "待办" ||
+            !Done(Tasks(start).Single()) || Countdown != "已过 1 天")
+            throw new Exception("midnight");
+        RefreshDate(today);
+        if (XElement.Load(file + ".bak").Elements("task").First().Attribute("date").Value != Key(start))
+            throw new Exception("redundant save");
+        day = new DateTime(2027, 2, 1);
+        today = start.AddDays(5);
+        RefreshDate(today);
+        data = XElement.Load(file);
+        if (Tasks(today).Count() != 2 || Tasks(day).Single().Value != "未来" || data.Elements("task").Count() != 4)
+            throw new Exception("restart");
+        CurrentTask.SetAttributeValue("done", "1");
+        RefreshDate(today.AddDays(1));
+        if (Tasks(today).Single().Value != "元旦" || !Done(Tasks(today.AddDays(-1)).Single()))
+            throw new Exception("completed after carry");
         File.WriteAllText("test.log", "OK");
     }
     [DllImport("user32.dll")]

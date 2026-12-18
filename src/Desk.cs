@@ -316,6 +316,27 @@ partial class Desk : Control
             data = before;
         Invalidate();
     }
+    void RefreshDate(DateTime current)
+    {
+        if (day == today && today != current)
+        {
+            day = current;
+            offset = 0;
+        }
+        today = current;
+        var overdue = data.Elements("task").Where(t => {
+            DateTime date;
+            return !Done(t) && DateTime.TryParseExact((string)t.Attribute("date"), "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out date) && date < current;
+        }).ToList();
+        if (overdue.Count > 0)
+            Change(() => {
+                foreach (var task in overdue)
+                    task.SetAttributeValue("date", Key(current));
+            });
+        Invalidate();
+    }
     NotifyIcon tray;
     ContextMenuStrip menu = new ContextMenuStrip();
     Timer timer = new Timer();
@@ -752,6 +773,7 @@ partial class Desk : Control
     {
         if (File.Exists(file))
             data = XElement.Load(file);
+        RefreshDate(DateTime.Today);
         var fold = new ToolStripMenuItem();
         fold.Click += delegate
         {
@@ -825,16 +847,9 @@ partial class Desk : Control
             if (busy)
                 return;
             Attach();
-            if (today != DateTime.Today)
-            {
-                if (day == today)
-                {
-                    day = DateTime.Today;
-                    offset = 0;
-                }
-                today = DateTime.Today;
-                Invalidate();
-            }
+            var current = DateTime.Today;
+            if (today != current)
+                RefreshDate(current);
         };
         Attach();
         timer.Start();

@@ -14,6 +14,8 @@
 
 三个小卡片是不同的使用示例。当前版本一次显示一个倒计时目标，日常任务可以添加多条。
 
+**未完成任务自动顺延（v1.1.0）** 跨天时，未完成的任务自动移到今天。关机多天或首次升级后打开，也会把过去所有未完成任务移到今天，不复制。已完成任务、未来任务和倒计时日期不变。 例如周五没勾选的「交报告」，周一才开机时只会在周一出现一次。升级前请先退出旧版，备份日程.xml，再替换同目录的 DesktopCalendar.exe。
+
 ## 第一次使用
 
 1. 从仓库首页的 [Releases](https://github.com/B1dman/DesktopCalendar/releases/latest) 打开最新版本，在 **Assets** 下选择 `DesktopCalendar-Windows.zip`。带有 `Source code` 字样的文件是源码包。
