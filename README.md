@@ -1,8 +1,8 @@
-# 桌面日历 · DesktopCalendar
+﻿# 桌面日历 · DesktopCalendar
 
 把一个重要日期和每天的任务放在 Windows 桌面上。双击日期记下计划，完成一项打个勾，收起后就能看到今天接下来要做的事。
 
-**[下载 Windows 便携版 ZIP](https://github.com/B1dman/DesktopCalendar/releases/latest/download/DesktopCalendar-Windows.zip) · [版本说明与校验值](https://github.com/B1dman/DesktopCalendar/releases/latest)** · [使用说明](#第一次使用) · [反馈问题](#反馈与贡献) · [MIT 许可](LICENSE)
+**[Win7 兼容版 ZIP](https://github.com/B1dman/DesktopCalendar/releases/latest/download/DesktopCalendar-Win7.zip) · [下载 Windows 便携版 ZIP](https://github.com/B1dman/DesktopCalendar/releases/latest/download/DesktopCalendar-Windows.zip) · [版本说明与校验值](https://github.com/B1dman/DesktopCalendar/releases/latest)** · [使用说明](#第一次使用) · [反馈问题](#反馈与贡献) · [MIT 许可](LICENSE)
 
 <table>
 <tr><th>展开看整月</th><th>收起看下一件事</th></tr>
@@ -14,11 +14,19 @@
 
 三个小卡片是不同的使用示例。当前版本一次显示一个倒计时目标，日常任务可以添加多条。
 
-**未完成任务自动顺延（v1.1.0）** 跨天时，未完成的任务自动移到今天。关机多天或首次升级后打开，也会把过去所有未完成任务移到今天，不复制。已完成任务、未来任务和倒计时日期不变。 例如周五没勾选的「交报告」，周一才开机时只会在周一出现一次。升级前请先退出旧版，备份日程.xml，再替换同目录的 DesktopCalendar.exe。
+**未完成任务自动顺延（v1.1.0）** 跨天时，未完成的任务自动移到今天。关机多天或首次升级后打开，也会把过去所有未完成任务移到今天，不复制。已完成任务、未来任务和倒计时日期不变。 例如周五没勾选的「交报告」，周一才开机时只会在周一出现一次。升级前请先退出旧版，备份日程.xml，再将新版程序和随附配置一起解压到原目录。
+
+## v1.2.0 每周重复
+双击日期，输入「项目例会」，点亮「一」「三」，保存后每周一、周三都会出现。所选日期是起点，从当天或之后第一个符合条件的日期开始。也可以选「工作日」（周一至周五，不识别调休）或「每天」。
+勾选完成只影响当次。漏做几次，今天只显示一条。点任务文字后可跳过一次，或结束本次及以后。重复按日期安排，不设响铃时间。
+
+![周一、周三重复的项目例会](docs/weekly.png)
+
+Windows 7 兼容版以 .NET Framework 3.5.1 为目标，请确保该系统功能已启用，保留与程序同目录的 DesktopCalendar.exe.config。常规版使用 .NET Framework 4.x。兼容版已在当前 Windows 环境做功能与桌面测试，尚未在 Windows 7 实机验证。
 
 ## 第一次使用
 
-1. 从仓库首页的 [Releases](https://github.com/B1dman/DesktopCalendar/releases/latest) 打开最新版本，在 **Assets** 下选择 `DesktopCalendar-Windows.zip`。带有 `Source code` 字样的文件是源码包。
+1. 从仓库首页的 [Releases](https://github.com/B1dman/DesktopCalendar/releases/latest) 打开最新版本，在 **Assets** 下按系统选择 `DesktopCalendar-Windows.zip` 或 `DesktopCalendar-Win7.zip`。带有 `Source code` 字样的文件是源码包。
 2. 将压缩包完整解压到自己有写入权限的固定文件夹，例如 `D:\Apps\DesktopCalendar`。请勿直接在压缩包内运行。
 3. 双击 `DesktopCalendar.exe`。按 **Win + D** 回到桌面，在主屏幕右下角找到日历。程序不占任务栏，通知区域里有日历图标。
 4. 双击今天，输入第一条任务，按 **Enter** 保存。点击顶部山景，写下目标名称，选日期并保存。
@@ -51,7 +59,7 @@
 
 - **备份**：先退出程序，把 `日程.xml` 复制到其他位置。自动备份会随保存更新，不能代替长期备份。
 - **恢复**：先退出并另存当前文件，再将备份复制回目录并命名为 `日程.xml`。
-- **升级**：先退出，备份数据，只替换同目录的可执行文件。旧版如叫“桌面日历.exe”，请先取消其自启动，再在新版中重新启用。
+- **升级**：先退出，备份数据，将程序和随附配置一起解压到原目录，保留日程.xml。旧版如叫“桌面日历.exe”，请先取消其自启动，再在新版中重新启用。
 - **卸载**：取消登录后自动启动，退出，备份需要保留的数据后移除程序文件夹。
 
 ## 常见问题
@@ -77,6 +85,8 @@
 | [src/Desk.cs](src/Desk.cs) | 桌面嵌入、月历绘制、收起动画、托盘和本地存储 |
 | [src/Editor.cs](src/Editor.cs) | 任务与倒计时编辑窗口、日期选择器 |
 | [tests/CalendarTests.cs](tests/CalendarTests.cs) | 功能测试和桌面交互测试 |
+
+如需同时构建 Win7 版，解压 NuGet 包 Microsoft.NETFramework.ReferenceAssemblies.net35 1.0.3，将包内 build\.NETFramework\v3.5 的绝对路径传给 `-Net35`。将生成的 DesktopCalendar-Win7.exe 和对应的 .exe.config 一起分发，改名时保持文件名匹配。
 
 ## 反馈与贡献
 

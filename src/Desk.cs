@@ -147,7 +147,8 @@ partial class Desk : Control
             outside.Start();
         }
         origin = phase;
-        clock.Restart();
+        clock.Reset();
+        clock.Start();
         slide.Start();
     }
     void Step()
@@ -278,7 +279,8 @@ partial class Desk : Control
     }
     IEnumerable<XElement> Tasks(DateTime d)
     {
-        return data.Elements("task").Where(t => (string)t.Attribute("date") == Key(d));
+        string key = Key(d);
+        return data.Elements("task").Where(t => (string)t.Attribute("date") == key).Concat(Weekly(d));
     }
     static bool Done(XElement t)
     {
@@ -343,6 +345,7 @@ partial class Desk : Control
     bool busy;
     int offset;
     Point mouse = new Point(-1, -1);
+    static readonly string FontName = Environment.OSVersion.Version < new Version(6,2) ? "Microsoft YaHei" : "Microsoft YaHei UI";
     static Color C(string s)
     {
         return ColorTranslator.FromHtml("#" + s);
@@ -350,7 +353,7 @@ partial class Desk : Control
     const string ink = "193D3C", muted = "617E79", green = "157766", paper = "FAFBF7", mint = "DDF1E7";
     static Font F(float size, bool bold = false)
     {
-        return new Font("Microsoft YaHei UI", size, bold ? FontStyle.Bold : FontStyle.Regular,
+        return new Font(FontName, size, bold ? FontStyle.Bold : FontStyle.Regular,
                         GraphicsUnit.Pixel);
     }
     static GraphicsPath Round(float x, float y, float w, float h, float r)
@@ -386,7 +389,7 @@ partial class Desk : Control
     {
         using (
             var f = new Font(
-                "Microsoft YaHei UI", size, (bold ? FontStyle.Bold : 0) | (strike ? FontStyle.Strikeout : 0),
+                FontName, size, (bold ? FontStyle.Bold : 0) | (strike ? FontStyle.Strikeout : 0),
                 GraphicsUnit.Pixel)) using (var b = new SolidBrush(C(color))) using (var fmt =
                                                                                          new StringFormat())
         {
@@ -557,7 +560,9 @@ partial class Desk : Control
                 Line(g, "FFFFFF", 2, P(37, y + 19), P(41, y + 23), P(48, y + 15));
             else
                 Box(g, paper, 33.5f, y + 10.5f, 17, 17, 6);
-            T(g, t.Value, 62, y, 337, 37, 15, done ? muted : ink, false, false, done);
+            bool repeat = t.Attribute("series") != null;
+            if (repeat) T(g, "每周", 358, y, 51, 37, 13, green, true, true);
+            T(g, t.Value, 62, y, repeat ? 290 : 337, 37, 15, done ? muted : ink, false, false, done);
         }
         if (count > 4)
         {
@@ -596,7 +601,7 @@ partial class Desk : Control
                                       old != null           ? (DateTime)old.Attribute("date")
                                       : goal && day < today ? today
                                                             : day,
-                                      Math.Max(.75f, scale)))
+                                      Math.Max(.75f, scale), Rule(old) == null ? 0 : (int)old.Attribute("mask")))
             {
                 f.TopMost = Pinned;
                 var pt = PointToScreen(Point.Empty);
@@ -605,11 +610,12 @@ partial class Desk : Control
                     Math.Max(area.Top, Math.Min(area.Bottom - f.Height, pt.Y + (Height - f.Height) / 2)));
                 var result = f.ShowDialog();
                 if (result == DialogResult.Abort)
-                    Change(() => old.Remove());
+                    Change(() => StopRule(old,f.SkipOnly));
                 if (result == DialogResult.OK)
                 {
                     Change(delegate {
-                        var t = old ?? new XElement(goal ? "goal" : "task");
+                        if (!goal) { StoreTask(old,f.Input.Text.Trim(),f.Selected,f.Mask); return; }
+                        var t = old ?? new XElement("goal");
                         t.Value = f.Input.Text.Trim();
                         t.SetAttributeValue("date", Key(f.Selected));
                         if (old == null)
@@ -722,7 +728,7 @@ partial class Desk : Control
         else if (r >= 0 && t != null)
         {
             if (p.X < 61 && !twice)
-                Change(() => t.SetAttributeValue("done", Done(t) ? "0" : "1"));
+                Change(() => ToggleTask(t));
             else if (p.X >= 61)
                 Edit(false, t);
         }

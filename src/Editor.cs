@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -13,6 +13,9 @@ partial class Desk
         public readonly TextBox Input = new TextBox();
         public DateTime Selected;
         DateTime month;
+        public int Mask;
+        public bool SkipOnly;
+        readonly bool series;
         readonly bool goal, editing;
         bool calendar, confirm, invalid;
         readonly float zoom;
@@ -22,7 +25,7 @@ partial class Desk
         int Footer
         {
             get {
-                return calendar ? 532 : 294;
+                return calendar ? 532 : goal ? 294 : 412;
             }
         }
         int S(int n)
@@ -37,9 +40,11 @@ partial class Desk
                 return cp;
             }
         }
-        public Editor(bool isGoal, string value, DateTime date, float dpi)
+        public Editor(bool isGoal, string value, DateTime date, float dpi, int mask = 0)
         {
             goal = isGoal;
+            Mask = mask;
+            series = mask != 0;
             editing = value != null;
             Selected = date;
             zoom = dpi;
@@ -113,11 +118,13 @@ partial class Desk
         {
             if (confirm)
             {
+                if(series) return;
                 DialogResult = DialogResult.Abort;
                 return;
             }
             if (Input.Text.Trim().Length > 0)
             {
+                Selected = NextDue(Selected,Mask);
                 DialogResult = DialogResult.OK;
                 return;
             }
@@ -273,7 +280,31 @@ partial class Desk
             Line(g, green, 1.8f, P(371, 241 - 2 * a), P(376, 241 + 3 * a), P(381, 241 - 2 * a));
             if (calendar)
                 Grid(g);
+            if (!calendar && !goal)
+            {
+                T(g,"每周重复",26,278,96,32,15,ink,true);
+                Pill(g,128,278,82,32,"不重复",Mask==0,false);
+                Pill(g,218,278,96,32,"工作日",Mask==31,false);
+                Pill(g,322,278,80,32,"每天",Mask==127,false);
+                for(int i=0;i<7;i++)
+                {
+                    int x=26+i*55;
+                    bool on=(Mask & (1<<i))!=0;
+                    Box(g,on?green:Over(x,322,46,42)?mint:"F0F6F3",x,322,46,42,18);
+                    T(g,"一二三四五六日"[i].ToString(),x,321,46,42,16,on?white:ink,on,true);
+                }
+                string note=Mask==0?"仅此一次":"首次 "+NextDue(Selected,Mask).ToString("M月d日")+" · 每周按选中日期重复";
+                if(series) note=confirm?"跳过一次，或结束本次及以后的重复":"修改本次及以后 · "+(Mask==0?"取消重复":"下次 "+NextDue(Selected,Mask).ToString("M月d日"));
+                T(g,note,26,369,376,32,13,muted);
+            }
             int y = Footer;
+            if (series && confirm && !calendar)
+            {
+                Pill(g,26,y,80,42,"取消",false,false);
+                Pill(g,113,y,128,42,"只跳过这次",false,false);
+                Pill(g,248,y,154,42,"结束本次及以后",true,true);
+                return;
+            }
             if (confirm)
                 T(g, "确认删除？", 25, y, 130, 42, 15, red, true);
             else if (editing)
@@ -300,7 +331,7 @@ partial class Desk
         protected override void OnMouseMove(MouseEventArgs e)
         {
             mouse = Pos(e);
-            Cursor = Over(378, 10, 40, 40) || Over(26, 221, 376, 40) || Over(177, Footer, 225, 42) ||
+            Cursor = (!goal && !calendar && Over(26,278,376,86)) || Over(378, 10, 40, 40) || Over(26, 221, 376, 40) || Over(177, Footer, 225, 42) ||
                              (editing && Over(26, Footer, 85, 42)) || (calendar && Over(26, 264, 376, 256))
                          ? Cursors.Hand
                          : Cursors.Default;
@@ -319,6 +350,24 @@ partial class Desk
             if (Over(378, 10, 40, 40))
             {
                 DialogResult = DialogResult.Cancel;
+                return;
+            }
+            if (series && confirm && !calendar)
+            {
+                if(Over(26,Footer,80,42)){confirm=false;Invalidate();}
+                else if(Over(113,Footer,128,42)){SkipOnly=true;DialogResult=DialogResult.Abort;}
+                else if(Over(248,Footer,154,42)) DialogResult=DialogResult.Abort;
+                return;
+            }
+            if (!goal && !calendar && Over(26,278,376,86))
+            {
+                if(Over(128,278,82,32)) Mask=0;
+                if(Over(218,278,96,32)) Mask=31;
+                if(Over(322,278,80,32)) Mask=127;
+                for(int i=0;i<7;i++)
+                    if(Over(26+i*55,322,46,42)) Mask^=1<<i;
+                confirm=false;
+                Invalidate();
                 return;
             }
             if (Over(177, Footer, 86, 42))
@@ -363,6 +412,30 @@ partial class Desk
             }
         }
 #if TESTS
+        public void CheckWeekly()
+        {
+            Action<int,int> click=(x,y)=>OnMouseUp(new MouseEventArgs(MouseButtons.Left,1,x,y,0));
+            Input.Text="项目例会";
+            Show();
+            Application.DoEvents();
+            click(270,294);
+            if(Mask!=31) throw new Exception("weekdays");
+            click(360,294);
+            if(Mask!=127) throw new Exception("daily");
+            click(170,294);
+            click(46,345);
+            click(155,345);
+            if(Mask!=5) throw new Exception("custom");
+            Input.CreateControl();
+            using(var b=new Bitmap(Width,Height))
+            {
+                DrawToBitmap(b,ClientRectangle);
+                b.Save("weekly.png",System.Drawing.Imaging.ImageFormat.Png);
+            }
+            Hide();
+            click(325,Footer+16);
+            if(DialogResult!=DialogResult.OK) throw new Exception("save weekly");
+        }
         public void Sample(string file, bool expand)
         {
             if (expand)
@@ -378,7 +451,7 @@ partial class Desk
             Action<int, int> click = (x, y) => OnMouseUp(new MouseEventArgs(MouseButtons.Left, 1, x, y, 0));
             if (!editing)
             {
-                click(310, 310);
+                click(310, Footer+16);
                 if (!invalid)
                     throw new Exception("validation");
                 Input.Text = "test";
@@ -391,12 +464,12 @@ partial class Desk
                 throw new Exception("date");
             if (editing)
             {
-                click(48, 309);
+                click(48, Footer+15);
                 if (!confirm)
                     throw new Exception("delete");
-                click(200, 310);
+                click(200, Footer+16);
             }
-            click(310, 310);
+            click(310, Footer+16);
             if (DialogResult != DialogResult.OK)
                 throw new Exception("save");
         }

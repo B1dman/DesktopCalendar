@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Drawing;
@@ -93,6 +93,34 @@ partial class Desk
         RefreshDate(today.AddDays(1));
         if (Tasks(today).Single().Value != "元旦" || !Done(Tasks(today.AddDays(-1)).Single()))
             throw new Exception("completed after carry");
+        data = new XElement("calendar");
+        var monday = new DateTime(2026,12,28);
+        today=day=monday;
+        using (var e=new Editor(false,null,monday,1)) e.CheckWeekly();
+        StoreTask(null,"例会",today,5);
+        if(Tasks(today).Count()!=1 || Tasks(today.AddDays(1)).Any() ||
+           !Tasks(today.AddDays(2)).Any() || !Tasks(today.AddDays(364)).Any()) throw new Exception("weekly");
+        Preview("weekly-list.png");
+        ToggleTask(Tasks(today).Single());
+        if(!Save()) throw new Exception("weekly save");
+        data=XElement.Load(file);
+        RefreshDate(monday.AddDays(1));
+        if(Tasks(today).Any() || !Done(Tasks(monday).Single())) throw new Exception("done once");
+        RefreshDate(monday.AddDays(3));
+        if(CurrentTask==null) throw new Exception("weekly carry");
+        RefreshDate(monday.AddDays(14));
+        if(Tasks(today).Count()!=1) throw new Exception("dedupe");
+        StopRule(CurrentTask,true);
+        RefreshDate(today.AddDays(1));
+        if(Tasks(today).Any()) throw new Exception("skip");
+        RefreshDate(today.AddDays(1));
+        StoreTask(CurrentTask,"周报",today.AddDays(2),16);
+        if(Tasks(today).Any() || Tasks(today.AddDays(2)).Single().Value!="周报" || !Done(Tasks(monday).Single()))
+            throw new Exception("edit series");
+        StopRule(Tasks(today.AddDays(2)).Single(),false);
+        if(Tasks(today.AddDays(9)).Any()) throw new Exception("stop");
+        if(NextDue(monday.AddDays(5),31)!=monday.AddDays(7) || NextDue(monday,64)!=monday.AddDays(6))
+            throw new Exception("weekend");
         File.WriteAllText("test.log", "OK");
     }
     [DllImport("user32.dll")]
